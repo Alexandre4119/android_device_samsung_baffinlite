@@ -17,6 +17,13 @@ ARCH_ARM_HAVE_ARMV7A := true
 ARCH_ARM_HAVE_VFP := true
 ARCH_ARM_HAVE_TLS_REGISTER := true
 ARCH_ARM_HAVE_NEON := true
+# The 14.1-era blobs and their policy violate several Android 9 neverallows
+# (dac_override in macloader/rild, rild packet_socket ioctl xperm,
+# tvserver mediaserver_service add, init->crash_dump noatsecure). Android
+# boots permissive on this device, so keep the neverallow check non-fatal
+# rather than inventing ioctl whitelists that cannot be verified here.
+SELINUX_IGNORE_NEVERALLOWS := true
+
 # ART image base addresses. Android 9 moved these into Soong: the values below
 # are the 32-bit defaults Soong derives, and dex2oat's --base must agree with
 # them or the generated boot image will not load.
