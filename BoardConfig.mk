@@ -17,9 +17,6 @@ ARCH_ARM_HAVE_ARMV7A := true
 ARCH_ARM_HAVE_VFP := true
 ARCH_ARM_HAVE_TLS_REGISTER := true
 ARCH_ARM_HAVE_NEON := true
-TARGET_GLOBAL_CFLAGS += -mtune=cortex-a7 -mfpu=neon -mfloat-abi=softfp
-TARGET_GLOBAL_CPPFLAGS += -mtune=cortex-a7 -mfpu=neon -mfloat-abi=softfp
-
 # ART image base addresses. Android 9 moved these into Soong: the values below
 # are the 32-bit defaults Soong derives, and dex2oat's --base must agree with
 # them or the generated boot image will not load.
