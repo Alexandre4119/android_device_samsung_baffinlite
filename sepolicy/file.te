@@ -1,2 +1,5 @@
 type ril_db_file, file_type, data_file_type;
 type geomagneticd_data_file, file_type, data_file_type;
+type gps_data_file, file_type, data_file_type;
+type gpsd_exec, file_type, exec_type;
+type sysfs_writable, fs_type, sysfs_type;

@@ -15,7 +15,9 @@
  */
 
 #include <stdlib.h>
-#include <gui/SensorManager.h>
+
+// Android 9 moved SensorManager out of libgui into libsensor
+#include <sensor/SensorManager.h>
 
 namespace android {
 extern "C" {

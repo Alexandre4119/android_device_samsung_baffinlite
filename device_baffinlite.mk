@@ -4,7 +4,7 @@ $(call inherit-product-if-exists, vendor/samsung/baffinlite/baffinlite-vendor.mk
 $(call inherit-product, $(SRC_TARGET_DIR)/product/languages_full.mk)
 
 # Overlay
-DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
+DEVICE_PACKAGE_OVERLAYS += device/samsung/baffinlite/overlay
 
 # Boot animation
 TARGET_SCREEN_WIDTH := 480
@@ -17,41 +17,39 @@ PRODUCT_AAPT_PREF_CONFIG := hdpi
 # Insecure ADB
 ADDITIONAL_DEFAULT_PROPERTIES += \
     ro.secure=0 \
-    ro.adb.secure=0 \
+    ro.adb.secure=0
 
 # Init files
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/fstab.java_ss_baffinlite:root/fstab.java_ss_baffinlite \
-    $(LOCAL_PATH)/rootdir/init.java_ss_baffinlite.rc:root/init.java_ss_baffinlite.rc \
-    $(LOCAL_PATH)/rootdir/init.bcm23550.usb.rc:root/init.bcm23550.usb.rc \
-    $(LOCAL_PATH)/rootdir/init.log.rc:root/init.log.rc \
-    $(LOCAL_PATH)/rootdir/ueventd.java_ss_baffinlite.rc:root/ueventd.java_ss_baffinlite.rc \
-    $(LOCAL_PATH)/rootdir/libstlport.so:system/lib/libstlport.so
+    device/samsung/baffinlite/rootdir/fstab.java_ss_baffinlite:root/fstab.java_ss_baffinlite \
+    device/samsung/baffinlite/rootdir/init.java_ss_baffinlite.rc:root/init.java_ss_baffinlite.rc \
+    device/samsung/baffinlite/rootdir/init.bcm23550.usb.rc:root/init.bcm23550.usb.rc \
+    device/samsung/baffinlite/rootdir/init.bt.rc:root/init.bt.rc \
+    device/samsung/baffinlite/rootdir/init.log.rc:root/init.log.rc \
+    device/samsung/baffinlite/rootdir/ueventd.java_ss_baffinlite.rc:root/ueventd.java_ss_baffinlite.rc \
+    device/samsung/baffinlite/rootdir/libstlport.so:system/lib/libstlport.so
 
 # Prebuilt kl keymaps
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/keylayouts/AVRCP.kl:system/usr/keylayout/AVRCP.kl \
-    $(LOCAL_PATH)/keylayouts/bcm_headset.kl:system/usr/keylayout/bcm_headset.kl \
-    $(LOCAL_PATH)/keylayouts/bcm_keypad_v2.kl:system/usr/keylayout/bcm_keypad_v2.kl \
-    $(LOCAL_PATH)/keylayouts/gpio-keys.kl:system/usr/keylayout/gpio-keys.kl \
-    $(LOCAL_PATH)/keylayouts/samsung-keypad.kl:system/usr/keylayout/samsung-keypad.kl \
-    $(LOCAL_PATH)/keylayouts/sec_touchscreen.kl:system/usr/keylayout/sec_touchscreen.kl
+    device/samsung/baffinlite/keylayouts/AVRCP.kl:system/usr/keylayout/AVRCP.kl \
+    device/samsung/baffinlite/keylayouts/bcm_headset.kl:system/usr/keylayout/bcm_headset.kl \
+    device/samsung/baffinlite/keylayouts/bcm_keypad_v2.kl:system/usr/keylayout/bcm_keypad_v2.kl \
+    device/samsung/baffinlite/keylayouts/gpio-keys.kl:system/usr/keylayout/gpio-keys.kl \
+    device/samsung/baffinlite/keylayouts/samsung-keypad.kl:system/usr/keylayout/samsung-keypad.kl \
+    device/samsung/baffinlite/keylayouts/sec_touchscreen.kl:system/usr/keylayout/sec_touchscreen.kl
 
 # Packages
+# SamsungServiceMode has no lineage-16.0 branch upstream (it stops at cm-14.1)
 PRODUCT_PACKAGES += \
     charger_res_images \
     SamsungDoze \
-    SamsungServiceMode \
     Torch
 
 # Filesystem management tools
+# make_ext4fs/setup_fs/fsck.f2fs/fibmap.f2fs do not exist in Android 9
 PRODUCT_PACKAGES += \
-    make_ext4fs \
     e2fsck \
-    setup_fs \
-    mkfs.f2fs \
-    fsck.f2fs \
-    fibmap.f2fs
+    mkfs.f2fs
 
 # USB accessory
 PRODUCT_PACKAGES += \
@@ -69,14 +67,26 @@ PRODUCT_PACKAGES += \
     libaudio-resampler \
     libstagefrighthw
 
-# Audio configuration
+# Audio policy
+# Android 9 dropped the legacy AudioPolicyManager subclass this device used on
+# 14.1 (CapriAudioPolicyManager); policy is now pure configuration.
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/audio_policy.conf:system/etc/audio_policy.conf
-
-USE_CUSTOM_AUDIO_POLICY := 1
+    device/samsung/baffinlite/configs/audio_policy_configuration.xml:system/etc/audio_policy_configuration.xml \
+    device/samsung/baffinlite/configs/a2dp_audio_policy_configuration.xml:system/etc/a2dp_audio_policy_configuration.xml \
+    device/samsung/baffinlite/configs/usb_audio_policy_configuration.xml:system/etc/usb_audio_policy_configuration.xml \
+    frameworks/av/services/audiopolicy/config/audio_policy_volumes.xml:system/etc/audio_policy_volumes.xml \
+    frameworks/av/services/audiopolicy/config/default_volume_tables.xml:system/etc/default_volume_tables.xml \
+    frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:system/etc/r_submix_audio_policy_configuration.xml
 
 # Lights module
-PRODUCT_PACKAGES += lights.java
+PRODUCT_PACKAGES += \
+    lights.java \
+    android.hardware.light@2.0-service
+
+# Health HAL: Android 9 replaced the static libhealthd.<board> hook with the
+# health@2.0 HIDL service
+PRODUCT_PACKAGES += \
+    android.hardware.health@2.0-service
 
 # IPv6 tethering
 PRODUCT_PACKAGES += \
@@ -85,8 +95,8 @@ PRODUCT_PACKAGES += \
 
 # Media
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/media_codecs.xml:system/etc/media_codecs.xml \
-    $(LOCAL_PATH)/configs/media_profiles.xml:system/etc/media_profiles.xml
+    device/samsung/baffinlite/configs/media_codecs.xml:system/etc/media_codecs.xml \
+    device/samsung/baffinlite/configs/media_profiles.xml:system/etc/media_profiles.xml
 
 PRODUCT_COPY_FILES += \
     frameworks/av/media/libstagefright/data/media_codecs_google_audio.xml:system/etc/media_codecs_google_audio.xml \
@@ -102,11 +112,10 @@ PRODUCT_PROPERTY_OVERRIDES += \
 PRODUCT_PACKAGES += \
     macloader \
     hostapd \
-    libnetcmdiface \
     wpa_supplicant \
     wpa_supplicant.conf
 
-$(call inherit-product, hardware/broadcom/wlan/bcmdhd/config/config-bcm.mk)
+$(call inherit-product-if-exists, hardware/broadcom/wlan/bcmdhd/config/config-bcm.mk)
 
 # Permissions
 PRODUCT_COPY_FILES += \

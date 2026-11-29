@@ -3,6 +3,7 @@
 
 # Platform
 TARGET_BOARD_PLATFORM := java
+TARGET_BOOTLOADER_BOARD_NAME := java
 
 # CPU
 TARGET_ARCH := arm
@@ -16,7 +17,6 @@ ARCH_ARM_HAVE_ARMV7A := true
 ARCH_ARM_HAVE_VFP := true
 ARCH_ARM_HAVE_TLS_REGISTER := true
 ARCH_ARM_HAVE_NEON := true
-TARGET_BOOTLOADER_BOARD_NAME := java
 TARGET_GLOBAL_CFLAGS += -mtune=cortex-a7 -mfpu=neon -mfloat-abi=softfp
 TARGET_GLOBAL_CPPFLAGS += -mtune=cortex-a7 -mfpu=neon -mfloat-abi=softfp
 
@@ -26,15 +26,17 @@ TARGET_OTA_ASSERT_DEVICE := baffinlite,GT-I9060,I9060
 # Kernel
 TARGET_KERNEL_SOURCE := kernel/samsung/baffinlite
 TARGET_KERNEL_CONFIG := lineage_baffinlite_defconfig
+TARGET_KERNEL_ARCH := arm
+# Broadcom BCM23550 3.4 kernel: does not build with clang. lineage-16.0 no
+# longer ships arm-eabi-4.8, so the 4.9 android-eabi toolchain is used.
+TARGET_KERNEL_CLANG_COMPILE := false
+TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-linux-androideabi-
+KERNEL_TOOLCHAIN := $(ANDROID_BUILD_TOP)/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9/bin
+
 BOARD_KERNEL_CMDLINE := androidboot.selinux=permissive
 BOARD_KERNEL_BASE := 0x81e00000
 BOARD_KERNEL_PAGESIZE := 4096
 BOARD_KERNEL_IMAGE_NAME := zImage
-
-# Kernel toolchain
-KERNEL_TOOLCHAIN := $(ANDROID_BUILD_TOP)/prebuilts/gcc/linux-x86/arm/arm-eabi-4.8/bin
-KERNEL_TOOLCHAIN_PREFIX := arm-eabi-
-TARGET_KERNEL_CUSTOM_TOOLCHAIN := arm-eabi-4.8
 
 # Extended filesystem support
 TARGET_KERNEL_HAVE_EXFAT := true
@@ -48,7 +50,6 @@ BOARD_RECOVERYIMAGE_PARTITION_SIZE := 11388608
 BOARD_SYSTEMIMAGE_PARTITION_SIZE := 1610334208
 BOARD_SYSTEMIMAGE_JOURNAL_SIZE := 0
 BOARD_USERDATAIMAGE_PARTITION_SIZE := 5767168000
-
 BOARD_CACHEIMAGE_PARTITION_SIZE := 1308622848
 BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_FLASH_BLOCK_SIZE := 131072
@@ -61,30 +62,17 @@ BOARD_SUPPRESS_EMMC_WIPE := true
 EXTENDED_FONT_FOOTPRINT := true
 
 # Recovery
-TARGET_RECOVERY_FSTAB := device/samsung/baffinlite/rootdir/fstab.java_ss_baffinlite
+TARGET_RECOVERY_FSTAB := device/samsung/baffinlite/recovery.fstab
 TARGET_USE_CUSTOM_LUN_FILE_PATH := /sys/class/android_usb/android0/f_mass_storage/lun/file
 TARGET_RECOVERY_PIXEL_FORMAT := BGRA_8888
 TARGET_RECOVERY_DENSITY := hdpi
-BOARD_USES_MMCUTILS := true
-BOARD_USE_USB_MASS_STORAGE_SWITCH := true
-BOARD_RECOVERY_HANDLES_MOUNT := true
 
 # Hardware rendering
-BOARD_EGL_WORKAROUND_BUG_10194508 := true
-TARGET_USES_ION := true
-BOARD_GLOBAL_CFLAGS += -DNEEDS_VECTORIMPL_SYMBOLS -DCAPRI_HWC -DJAVA_HWC -DADD_LEGACY_ACQUIRE_BUFFER_SYMBOL -DDISABLE_ASHMEM_TRACKING
-TARGET_RUNNING_WITHOUT_SYNC_FRAMEWORK := true
+# Android 9 drives the legacy HWC 1.x blob through HWC2On1Adapter
 TARGET_FORCE_HWC_FOR_VIRTUAL_DISPLAYS := true
-TARGET_REQUIRES_SYNCHRONOUS_SETSURFACE := true
-
-# Some of our vendor libs have text relocations
-TARGET_NEEDS_PLATFORM_TEXT_RELOCATIONS := true
 
 # Camera
 TARGET_HAS_LEGACY_CAMERA_HAL1 := true
-
-# External apps on SD
-TARGET_EXTERNAL_APPS := sdcard1
 
 # OpenGL
 BOARD_USE_BGRA_8888 := true
@@ -100,13 +88,11 @@ TARGET_BOOTANIMATION_TEXTURE_CACHE := true
 BOARD_CHARGING_MODE_BOOTING_LPM := /sys/class/power_supply/battery/batt_lp_charging
 BOARD_CHARGER_ENABLE_SUSPEND := true
 
-# libhealthd
-BOARD_HAL_STATIC_LIBRARIES := libhealthd.java
-
 # RIL
 BOARD_RIL_CLASS := ../../../device/samsung/baffinlite/ril/
 
-# Bionic (previously known as dlmalloc)
+# Bionic: jemalloc/scudo do not survive the small BCM23550 heap,
+# keep the svelte allocator configuration used by the 14.1 tree
 MALLOC_SVELTE := true
 
 # GPS
@@ -122,12 +108,12 @@ BOARD_CUSTOM_BT_CONFIG := device/samsung/baffinlite/configs/libbt_vndcfg.txt
 BOARD_HAVE_SAMSUNG_WIFI := true
 BOARD_WLAN_DEVICE := bcmdhd
 BOARD_WLAN_DEVICE_REV := bcm4330_1
-WPA_BUILD_SUPPLICANT := true
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 BOARD_WPA_SUPPLICANT_PRIVATE_LIB := lib_driver_cmd_$(BOARD_WLAN_DEVICE)
 BOARD_HOSTAPD_DRIVER := NL80211
-# Our kernel does not have finit_module support
+BOARD_HOSTAPD_PRIVATE_LIB := lib_driver_cmd_$(BOARD_WLAN_DEVICE)
+# The BCM23550 kernel has no finit_module support
 KERNEL_HAS_FINIT_MODULE := false
 WIFI_DRIVER_FW_PATH_PARAM := "/sys/module/dhd/parameters/firmware_path"
 WIFI_DRIVER_FW_PATH_STA := "/system/etc/wifi/bcmdhd_sta.bin"
@@ -147,16 +133,8 @@ BOARD_VOLD_MAX_PARTITIONS := 19
 # MTP
 BOARD_MTP_DEVICE := /dev/mtp_usb
 
-# CMHW
-BOARD_HARDWARE_CLASS := hardware/samsung/cmhw/ device/samsung/baffinlite/cmhw/
+# LineageHW
+BOARD_HARDWARE_CLASS := hardware/samsung/lineagehw/ device/samsung/baffinlite/lineagehw/
 
 # SELinux
 BOARD_SEPOLICY_DIRS += device/samsung/baffinlite/sepolicy
-
-# Enable dex-preoptimization to speed up the first boot sequence
-# of an SDK AVD. Note that this operation only works on Linux for now
-ifeq ($(HOST_OS),linux)
-  ifeq ($(WITH_DEXPREOPT),)
-    WITH_DEXPREOPT := false
-  endif
-endif
