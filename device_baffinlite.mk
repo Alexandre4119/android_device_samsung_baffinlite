@@ -83,6 +83,12 @@ PRODUCT_PACKAGES += \
     lights.java \
     android.hardware.light@2.0-service
 
+# Sensors and GNSS: the board ships legacy 1.0 HAL blobs, so Android 9 needs
+# the HIDL services that wrap them now that the framework talks HIDL only.
+PRODUCT_PACKAGES += \
+    android.hardware.sensors@1.0-service \
+    android.hardware.gnss@1.0-service
+
 # Health HAL: Android 9 replaced the static libhealthd.<board> hook with the
 # health@2.0 HIDL service
 PRODUCT_PACKAGES += \
@@ -137,6 +143,15 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.touchscreen.multitouch.jazzhand.xml:system/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml \
     frameworks/native/data/etc/android.hardware.usb.accessory.xml:system/etc/permissions/android.hardware.usb.accessory.xml \
     frameworks/native/data/etc/android.software.sip.voip.xml:system/etc/permissions/android.software.sip.voip.xml
+
+# Graphics HAL
+# The BCM23550 blobs are gralloc0 and HWC 1.x, which Android 9 only reaches
+# through the composer 2.1 service (HWC2On1Adapter) and the allocator/mapper
+# HIDL wrappers around the legacy gralloc module.
+PRODUCT_PACKAGES += \
+    android.hardware.graphics.composer@2.1-service \
+    android.hardware.graphics.allocator@2.0-service \
+    android.hardware.graphics.mapper@2.0-impl
 
 # Hardware-specific settings stored in system properties
 PRODUCT_PROPERTY_OVERRIDES += \
