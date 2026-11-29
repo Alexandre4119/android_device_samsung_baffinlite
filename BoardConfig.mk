@@ -20,6 +20,12 @@ ARCH_ARM_HAVE_NEON := true
 TARGET_GLOBAL_CFLAGS += -mtune=cortex-a7 -mfpu=neon -mfloat-abi=softfp
 TARGET_GLOBAL_CPPFLAGS += -mtune=cortex-a7 -mfpu=neon -mfloat-abi=softfp
 
+# ART image base addresses. Android 9 moved these into Soong: the values below
+# are the 32-bit defaults Soong derives, and dex2oat's --base must agree with
+# them or the generated boot image will not load.
+LIBART_IMG_HOST_BASE_ADDRESS := 0x60000000
+LIBART_IMG_TARGET_BASE_ADDRESS := 0x70000000
+
 # Assert
 TARGET_OTA_ASSERT_DEVICE := baffinlite,GT-I9060,I9060
 
