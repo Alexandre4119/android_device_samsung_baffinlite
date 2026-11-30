@@ -1,8 +1,19 @@
-# Android recovery fstab for Samsung GT-I9060 (baffinlite)
-# <mount point>   <fstype>    <device>
-/system           ext4        /dev/block/mmcblk0p17
-/efs              ext4        /dev/block/mmcblk0p5
-/cache            ext4        /dev/block/mmcblk0p16
-/preload          ext4        /dev/block/mmcblk0p18
-/data             ext4        /dev/block/mmcblk0p19
-/sdcard           auto        /devices/platform/sdhci.0/mmc_host/mmc2
+# Android 9 recovery fstab for Samsung GT-I9060 (baffinlite)
+#
+# Unified (v2) format:
+#   <src> <mnt_point> <type> <mnt_flags and options> <fs_mgr_flags>
+#
+# The filesystem that contains the filesystem checker binary (typically /system)
+# cannot specify check, and must come before any filesystems that do specify check.
+# data partition must be located at the bottom for supporting device encryption
+
+/dev/block/mmcblk0p17           /system         ext4    ro,noatime                                                                              wait
+/dev/block/mmcblk0p5            /efs            ext4    noatime,nosuid,nodev,journal_async_commit,errors=panic                                  wait
+/dev/block/mmcblk0p16           /cache          ext4    noatime,nosuid,nodev,journal_async_commit,errors=panic                                  wait,check
+/dev/block/mmcblk0p18           /preload        ext4    noatime,nosuid,nodev,barrier=1                                                          wait
+/dev/block/mmcblk0p19           /data           ext4    noatime,nosuid,nodev,discard,noauto_da_alloc,journal_async_commit,errors=panic          wait,encryptable=footer,length=-16384
+
+# Vold
+# noemulated indicates this device has no emulated storage of its own, so the
+# external card is exposed directly (also used to mark it for app2sd).
+/devices/platform/sdhci.0/mmc_host/mmc2 /sdcard   auto    defaults                                                                                voldmanaged=sdcard1:auto,noemulated
