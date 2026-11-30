@@ -1,0 +1,5 @@
+# Android fstab files must keep LF line endings: fs_mgr compares flags with
+# strcmp, so a stray CR makes entries unparseable at boot.
+*.fstab      text eol=lf
+recovery.fstab text eol=lf
+fstab.*      text eol=lf
