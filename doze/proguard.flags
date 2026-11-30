@@ -1,3 +1,12 @@
 -keep class com.cyanogenmod.settings.device.* {
   *;
 }
+
+# The platform SDK jar (org.lineageos.platform.internal) ships preference
+# classes compiled against the support library. This app only uses the
+# framework's android.preference classes plus ScreenType, so those references
+# are never touched at runtime - keep ProGuard from failing on them.
+-dontwarn android.support.v7.preference.**
+-dontwarn android.support.v14.preference.**
+-dontwarn lineageos.preference.**
+-dontwarn org.lineageos.internal.preference.**
