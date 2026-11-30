@@ -9,4 +9,4 @@
 -dontwarn android.support.v7.preference.**
 -dontwarn android.support.v14.preference.**
 -dontwarn lineageos.preference.**
--dontwarn org.lineageos.internal.preference.**
+-dontwarn org.lineageos.internal.**
