@@ -1,0 +1,122 @@
+diff --git a/external/icu/icu4c/source/common/Android.bp b/external/icu/icu4c/source/common/Android.bp
+index 96ec5bf..64f9e84 100644
+--- a/external/icu/icu4c/source/common/Android.bp
++++ b/external/icu/icu4c/source/common/Android.bp
+@@ -42,6 +42,7 @@ cc_defaults {
+         "errorcode.cpp",
+         "filteredbrk.cpp",
+         "filterednormalizer2.cpp",
++        "icu48_compat.cpp",
+         "icudataver.cpp",
+         "icuplug.cpp",
+         "listformatter.cpp",
+diff --git a/external/icu/icu4c/source/common/icu48_compat.cpp b/external/icu/icu4c/source/common/icu48_compat.cpp
+new file mode 100644
+index 0000000..084e7d5
+--- /dev/null
++++ b/external/icu/icu4c/source/common/icu48_compat.cpp
+@@ -0,0 +1,76 @@
++/*
++ * ICU 4.8 entry point aliases for prebuilt vendor blobs.
++ *
++ * libGLES_java.so (and other Android 4.2 era Broadcom libraries) were linked
++ * against ICU 4.8, whose symbols carry the _48 suffix.  Android's ICU renames
++ * to the current major version (_60), so those references go unresolved and
++ * libEGL refuses to load the only GLES driver we have, which aborts
++ * surfaceflinger very early in boot.
++ *
++ * Every one of these entry points kept its signature and its behaviour between
++ * ICU 4.8 and ICU 60, so a forward is all that is needed.
++ */
++#include "unicode/ucnv.h"
++#include "unicode/ucnv_err.h"
++#include "unicode/utypes.h"
++
++#undef ucnv_open_48
++#undef ucnv_close_48
++#undef ucnv_setToUCallBack_48
++#undef ucnv_setFromUCallBack_48
++#undef ucnv_convertEx_48
++#undef UCNV_TO_U_CALLBACK_STOP_48
++#undef UCNV_FROM_U_CALLBACK_STOP_48
++
++U_CAPI UConverter * U_EXPORT2
++ucnv_open_48(const char *converterName, UErrorCode *err) {
++    return ucnv_open(converterName, err);
++}
++
++U_CAPI void U_EXPORT2
++ucnv_close_48(UConverter *converter) {
++    ucnv_close(converter);
++}
++
++U_CAPI void U_EXPORT2
++ucnv_setToUCallBack_48(UConverter *converter,
++                       UConverterToUCallback newAction, const void *newContext,
++                       UConverterToUCallback *oldAction, const void **oldContext,
++                       UErrorCode *err) {
++    ucnv_setToUCallBack(converter, newAction, newContext, oldAction, oldContext, err);
++}
++
++U_CAPI void U_EXPORT2
++ucnv_setFromUCallBack_48(UConverter *converter,
++                         UConverterFromUCallback newAction, const void *newContext,
++                         UConverterFromUCallback *oldAction, const void **oldContext,
++                         UErrorCode *err) {
++    ucnv_setFromUCallBack(converter, newAction, newContext, oldAction, oldContext, err);
++}
++
++U_CAPI void U_EXPORT2
++ucnv_convertEx_48(UConverter *targetCnv, UConverter *sourceCnv,
++                  char **target, const char *targetLimit,
++                  const char **source, const char *sourceLimit,
++                  UChar *pivotStart, UChar **pivotSource, UChar **pivotTarget,
++                  const UChar *pivotLimit, UBool reset, UBool flush,
++                  UErrorCode *pErrorCode) {
++    ucnv_convertEx(targetCnv, sourceCnv, target, targetLimit, source, sourceLimit,
++                   pivotStart, pivotSource, pivotTarget, pivotLimit, reset, flush,
++                   pErrorCode);
++}
++
++U_CAPI void U_EXPORT2
++UCNV_TO_U_CALLBACK_STOP_48(const void *context, UConverterToUnicodeArgs *toUArgs,
++                           const char *codePoints, int32_t length,
++                           UConverterCallbackReason reason, UErrorCode *err) {
++    UCNV_TO_U_CALLBACK_STOP(context, toUArgs, codePoints, length, reason, err);
++}
++
++U_CAPI void U_EXPORT2
++UCNV_FROM_U_CALLBACK_STOP_48(const void *context, UConverterFromUnicodeArgs *fromUArgs,
++                             const UChar *codeUnits, int32_t length,
++                             UChar32 codePoint, UConverterCallbackReason reason,
++                             UErrorCode *err) {
++    UCNV_FROM_U_CALLBACK_STOP(context, fromUArgs, codeUnits, length, codePoint, reason, err);
++}
+diff --git a/system/core/libcutils/Android.bp b/system/core/libcutils/Android.bp
+index bcc9b1c..e139748 100644
+--- a/system/core/libcutils/Android.bp
++++ b/system/core/libcutils/Android.bp
+@@ -56,6 +56,7 @@ cc_library {
+     },
+     host_supported: true,
+     srcs: [
++        "atomic_compat.cpp",
+         "config_utils.cpp",
+         "fs_config.cpp",
+         "canned_fs_config.cpp",
+diff --git a/system/core/libcutils/atomic_compat.cpp b/system/core/libcutils/atomic_compat.cpp
+new file mode 100644
+index 0000000..9a5be24
+--- /dev/null
++++ b/system/core/libcutils/atomic_compat.cpp
+@@ -0,0 +1,10 @@
++/*
++ * Out-of-line definitions of the legacy libcutils atomics.
++ *
++ * Android 4.2 era vendor blobs were linked against libcutils when these were
++ * exported functions.  The header implements them as static inline today, so
++ * the symbols no longer exist and the dynamic linker refuses to load those
++ * blobs.  Compile the header once with ANDROID_ATOMIC_INLINE overridden.
++ */
++#define ANDROID_ATOMIC_INLINE extern "C" __attribute__((visibility("default")))
++#include <cutils/atomic.h>
