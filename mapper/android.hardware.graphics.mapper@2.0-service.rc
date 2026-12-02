@@ -1,0 +1,5 @@
+service mapper-hal-2-0 /vendor/bin/hw/android.hardware.graphics.mapper@2.0-service
+    class hal animation
+    user system
+    group graphics drmrpc
+    writepid /dev/cpuset/system-background/tasks

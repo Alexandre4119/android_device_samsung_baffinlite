@@ -146,7 +146,17 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     android.hardware.graphics.composer@2.1-service \
     android.hardware.graphics.allocator@2.0-service \
-    android.hardware.graphics.mapper@2.0-impl
+    android.hardware.graphics.mapper@2.0-service \
+    android.hardware.graphics.composer@2.1-impl \
+    android.hardware.graphics.allocator@2.0-impl \
+    android.hardware.graphics.mapper@2.0-impl \
+    libhwc2on1adapter \
+    libhwc2onfbadapter
+
+# The composer/allocator services are vendor HIDL services: unless the device
+# manifest lists them, hwservicemanager answers every lookup with "Cannot find
+# entry ... in either framework or device manifest" and SurfaceFlinger hangs.
+DEVICE_MANIFEST_FILE := device/samsung/baffinlite/manifest.xml
 
 # Hardware-specific settings stored in system properties
 PRODUCT_PROPERTY_OVERRIDES += \
