@@ -62,6 +62,11 @@ PRODUCT_PACKAGES += \
     libaudio-resampler \
     libstagefrighthw
 
+# Android 9 legacy audio_policy.conf parser leaves mDefaultOutputDevice
+# null, which segfaults AudioPolicyManager::initialize(). Build the XML
+# policy loader that P actually tests instead.
+USE_XML_AUDIO_POLICY_CONF := 1
+
 # Audio policy
 # Android 9 dropped the legacy AudioPolicyManager subclass this device used on
 # 14.1 (CapriAudioPolicyManager); policy is now pure configuration.
