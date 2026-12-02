@@ -50,6 +50,18 @@ __attribute__((constructor)) static void hal_loaded(void)
     ALOGE("audio.primary.java loaded (pid %d)", getpid());
 }
 
+/* P's legacy headers declare these stream virtuals but no longer define them. */
+namespace android_audio_legacy {
+
+status_t AudioStreamOut::getPresentationPosition(uint64_t *frames, struct timespec *timestamp)
+{
+    (void)frames;
+    (void)timestamp;
+    return INVALID_OPERATION;
+}
+
+} // namespace android_audio_legacy
+
 extern "C" android_audio_legacy::AudioHardwareInterface *createAudioHardware(void)
 {
     ALOGE("createAudioHardware: dlopen %s", SAMSUNG_HAL_BLOB);
