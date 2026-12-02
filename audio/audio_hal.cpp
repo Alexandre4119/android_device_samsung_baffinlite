@@ -62,8 +62,50 @@ status_t AudioStreamOut::getPresentationPosition(uint64_t *frames, struct timesp
 
 } // namespace android_audio_legacy
 
+/*
+ * The blob was linked against Android 4.2 libutils, which still exported the
+ * reserved VectorImpl padding symbols. They are plain ABI placeholders, so
+ * empty definitions let the blob resolve and load.
+ */
+extern "C" {
+void vec_reserved_1() __asm__("_ZN7android10VectorImpl19reservedVectorImpl1Ev");
+void vec_reserved_1() {}
+void svec_reserved_1() __asm__("_ZN7android16SortedVectorImpl25reservedSortedVectorImpl1Ev");
+void svec_reserved_1() {}
+void vec_reserved_2() __asm__("_ZN7android10VectorImpl19reservedVectorImpl2Ev");
+void vec_reserved_2() {}
+void svec_reserved_2() __asm__("_ZN7android16SortedVectorImpl25reservedSortedVectorImpl2Ev");
+void svec_reserved_2() {}
+void vec_reserved_3() __asm__("_ZN7android10VectorImpl19reservedVectorImpl3Ev");
+void vec_reserved_3() {}
+void svec_reserved_3() __asm__("_ZN7android16SortedVectorImpl25reservedSortedVectorImpl3Ev");
+void svec_reserved_3() {}
+void vec_reserved_4() __asm__("_ZN7android10VectorImpl19reservedVectorImpl4Ev");
+void vec_reserved_4() {}
+void svec_reserved_4() __asm__("_ZN7android16SortedVectorImpl25reservedSortedVectorImpl4Ev");
+void svec_reserved_4() {}
+void vec_reserved_5() __asm__("_ZN7android10VectorImpl19reservedVectorImpl5Ev");
+void vec_reserved_5() {}
+void svec_reserved_5() __asm__("_ZN7android16SortedVectorImpl25reservedSortedVectorImpl5Ev");
+void svec_reserved_5() {}
+void vec_reserved_6() __asm__("_ZN7android10VectorImpl19reservedVectorImpl6Ev");
+void vec_reserved_6() {}
+void svec_reserved_6() __asm__("_ZN7android16SortedVectorImpl25reservedSortedVectorImpl6Ev");
+void svec_reserved_6() {}
+void vec_reserved_7() __asm__("_ZN7android10VectorImpl19reservedVectorImpl7Ev");
+void vec_reserved_7() {}
+void svec_reserved_7() __asm__("_ZN7android16SortedVectorImpl25reservedSortedVectorImpl7Ev");
+void svec_reserved_7() {}
+void vec_reserved_8() __asm__("_ZN7android10VectorImpl19reservedVectorImpl8Ev");
+void vec_reserved_8() {}
+void svec_reserved_8() __asm__("_ZN7android16SortedVectorImpl25reservedSortedVectorImpl8Ev");
+void svec_reserved_8() {}
+}
+
 extern "C" android_audio_legacy::AudioHardwareInterface *createAudioHardware(void)
 {
+    /* hw_get_module loads us RTLD_LOCAL; the blob needs our stubs in its scope. */
+    dlopen("/system/lib/hw/audio.primary.java.so", RTLD_NOW | RTLD_GLOBAL);
     ALOGE("createAudioHardware: dlopen %s", SAMSUNG_HAL_BLOB);
     void *handle = dlopen(SAMSUNG_HAL_BLOB, RTLD_NOW | RTLD_GLOBAL);
     if (handle == NULL) {
