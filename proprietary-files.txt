@@ -28,7 +28,7 @@ etc/wifi/bcmdhd_sta.bin
 etc/wifi/nvram_net.txt
 etc/wifi/wpa_supplicant.conf
 lib/hw/alsa.default.so
-#lib/hw/audio.primary.java.so
+lib/libaudio_primary_java.so:lib/hw/audio.primary.java.so
 #lib/hw/audio.usb.java.so
 lib/hw/gps.java.so
 lib/hw/sensors.java.so

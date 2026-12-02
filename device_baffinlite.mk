@@ -56,6 +56,7 @@ PRODUCT_PACKAGES += \
 
 # Misc other modules
 PRODUCT_PACKAGES += \
+    audio.primary.java \
     audio.a2dp.default \
     audio.usb.default \
     audio.r_submix.default \
