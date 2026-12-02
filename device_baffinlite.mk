@@ -56,6 +56,7 @@ PRODUCT_PACKAGES += \
 
 # Misc other modules
 PRODUCT_PACKAGES += \
+    android.hardware.audio@2.0-impl \
     audio.primary.java \
     audio.a2dp.default \
     audio.usb.default \

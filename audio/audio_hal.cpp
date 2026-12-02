@@ -14,18 +14,51 @@
  */
 #define LOG_TAG "audio.primary.java"
 #include <dlfcn.h>
+#include <signal.h>
+#include <stdint.h>
+#include <ucontext.h>
+#include <unistd.h>
 #include <log/log.h>
 #include <hardware_legacy/AudioHardwareInterface.h>
 
 #define SAMSUNG_HAL_BLOB "/system/lib/libaudio_primary_java.so"
 
+/* audioserver never leaves a tombstone on this device, so report crashes here. */
+static void segv_reporter(int sig, siginfo_t *si, void *uctx)
+{
+    ucontext_t *uc = (ucontext_t *)uctx;
+    void *pc = (void *)(uintptr_t)uc->uc_mcontext.arm_pc;
+    Dl_info info;
+    info.dli_fname = "?";
+    info.dli_fbase = NULL;
+    dladdr(pc, &info);
+    ALOGE("HAL SEGV sig=%d fault=%p pc=%p %s+0x%lx base=%p lr=%p",
+          sig, si->si_addr, pc, info.dli_fname,
+          (unsigned long)((uintptr_t)pc - (uintptr_t)info.dli_fbase),
+          info.dli_fbase, (void *)(uintptr_t)uc->uc_mcontext.arm_lr);
+    _exit(3);
+}
+
+__attribute__((constructor)) static void hal_loaded(void)
+{
+    struct sigaction sa;
+    sa.sa_sigaction = segv_reporter;
+    sa.sa_flags = SA_SIGINFO;
+    sigemptyset(&sa.sa_mask);
+    sigaction(SIGSEGV, &sa, NULL);
+    sigaction(SIGBUS, &sa, NULL);
+    ALOGE("audio.primary.java loaded (pid %d)", getpid());
+}
+
 extern "C" android_audio_legacy::AudioHardwareInterface *createAudioHardware(void)
 {
+    ALOGE("createAudioHardware: dlopen %s", SAMSUNG_HAL_BLOB);
     void *handle = dlopen(SAMSUNG_HAL_BLOB, RTLD_NOW | RTLD_GLOBAL);
     if (handle == NULL) {
         ALOGE("cannot load %s: %s", SAMSUNG_HAL_BLOB, dlerror());
         return NULL;
     }
+    ALOGE("blob handle = %p", handle);
 
     typedef android_audio_legacy::AudioHardwareInterface *(*CreateFn)(void);
     CreateFn create = reinterpret_cast<CreateFn>(dlsym(handle, "createAudioHardware"));
@@ -34,10 +67,11 @@ extern "C" android_audio_legacy::AudioHardwareInterface *createAudioHardware(voi
         return NULL;
     }
 
+    ALOGE("calling blob createAudioHardware");
     android_audio_legacy::AudioHardwareInterface *hw = create();
-    ALOGI("Samsung AudioHardwareInterface = %p", hw);
+    ALOGE("Samsung AudioHardwareInterface = %p", hw);
     if (hw != NULL) {
-        ALOGI("blob initCheck = %d", hw->initCheck());
+        ALOGE("blob initCheck = %d", hw->initCheck());
     }
     return hw;
 }
